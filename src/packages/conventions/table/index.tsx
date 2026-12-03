@@ -1,13 +1,16 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useAppSelector } from '@/store';
+import { listFilterBarStyles } from '@/components/list-filter-bar-styles';
+import { useAppDispatch, useAppSelector } from '@/store';
+import { ConventionsFiltersActions } from '@/store/filters';
 import { filterConventions } from '../filter-conventions';
 import { Row } from './row';
 
 const COLUMNS = ['Convention', 'Topic', 'Severity', 'Status', 'Roles', 'Check'];
 
 export const Table = () => {
+  const dispatch = useAppDispatch();
   const conventions = useAppSelector((state) => state.conventions);
   const catalog = useAppSelector((state) => state.conventionsCatalog);
   const filters = useAppSelector((state) => state.conventionsFilters);
@@ -44,6 +47,13 @@ export const Table = () => {
       <div className={styles.tableWrapper}>
         <div className={styles.emptyState}>
           <p className={styles.emptyText}>No matching conventions. Try different filters.</p>
+          <button
+            type="button"
+            onClick={() => dispatch(ConventionsFiltersActions.clearFilters())}
+            className={`${listFilterBarStyles.clearFiltersButton} mt-2`}
+          >
+            Clear filters
+          </button>
         </div>
       </div>
     );

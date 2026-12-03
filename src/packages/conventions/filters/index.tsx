@@ -19,13 +19,14 @@ export const Filters = () => {
   const catalog = useAppSelector((state) => state.conventionsCatalog);
   const filters = useAppSelector((state) => state.conventionsFilters);
 
+  const isFiltered = Object.values(filters).some(Boolean);
+
   const countLabel = useMemo(() => {
     const all = Object.values(conventions);
     const shown = filterConventions(all, catalog.topics, catalog.convention_roles, filters).length;
-    const isFiltered = Object.values(filters).some(Boolean);
     const noun = `convention${all.length === 1 ? '' : 's'}`;
     return isFiltered ? `${shown} of ${all.length} ${noun}` : `${all.length} ${noun}`;
-  }, [conventions, catalog.topics, catalog.convention_roles, filters]);
+  }, [conventions, catalog.topics, catalog.convention_roles, filters, isFiltered]);
 
   const topicNames = useMemo(() => listTopicNames(catalog.topics), [catalog.topics]);
 
@@ -103,6 +104,15 @@ export const Filters = () => {
           </option>
         ))}
       </select>
+      {isFiltered ? (
+        <button
+          type="button"
+          onClick={() => dispatch(ConventionsFiltersActions.clearFilters())}
+          className={listFilterBarStyles.clearFiltersButton}
+        >
+          Clear filters
+        </button>
+      ) : null}
       <span className={styles.count}>{countLabel}</span>
       <div className={styles.right}>
         <Link href={CONVENTIONS_VOCABULARY_PATH} className={detailPageStyles.secondaryButton}>
