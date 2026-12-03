@@ -4,7 +4,7 @@ import type { AppThunk } from '../../types';
 import { getDataModelProposalsThunk } from './get-data-model-proposals-thunk';
 
 /**
- * Imports the current data model from the storage repo's migrations as an approved version (model/crud
+ * Imports the current data model from the repos' src/model files as an approved version (model/crud
  * recorded as delivered), reloads the list (older approvals become superseded) and selects it.
  */
 export const importDataModelProposalThunk = (): AppThunk<Promise<201 | 400 | 500>> => {

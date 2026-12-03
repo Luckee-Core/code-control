@@ -36,7 +36,7 @@ export const approveDataModelProposal = (id: string) =>
 export const deleteDataModelProposal = (id: string) =>
   requestJson<{ id: string }>(`${BASE}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
-/** POST /api/data/data-model-proposals/import → 201 with the approved imported version (read from the storage repo's migrations) */
+/** POST /api/data/data-model-proposals/import → 201 with the approved imported version (read from the repos' src/model files) */
 export const importDataModelProposal = (softwareSystemId: string) =>
   requestJson<ImportDataModelProposalResult>(`${BASE}/import`, {
     method: 'POST',

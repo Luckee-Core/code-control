@@ -12,5 +12,6 @@ export type DataModelProposalDetail = {
 export type ImportDataModelProposalResult = {
   proposal: DataModelProposal;
   deliveries: DataModelDelivery[];
-  skipped_migrations: Array<{ name: string; reason: string }>;
+  /** Repo the src/model files were read from (owner/repo). */
+  source_repo: string;
 };

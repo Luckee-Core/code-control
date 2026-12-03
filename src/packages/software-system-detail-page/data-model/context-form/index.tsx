@@ -13,7 +13,7 @@ export const ContextForm = () => {
 
   const handleImport = () => {
     const message =
-      "Read the storage repo's migrations and save them as a new approved version, with model and CRUD marked as already delivered? Nothing is written to any repo.";
+      "Read the src/model files on GitHub and save them as a new approved version, with model and CRUD marked as already delivered? Nothing is written to any repo.";
     if (!window.confirm(message)) return;
     void dispatch(importDataModelProposalThunk());
   };
@@ -25,7 +25,7 @@ export const ContextForm = () => {
           <h2 className={detailPageStyles.panelTitle}>Product context</h2>
           <p className={detailPageStyles.panelSubtitle}>
             What the product is and what it must track. AI proposes the core tables using the active data-model
-            conventions. Or import the tables the storage repo already has.
+            conventions. Or import the tables the repos' model files already describe.
           </p>
         </div>
       </div>
@@ -44,7 +44,7 @@ export const ContextForm = () => {
               type="button"
               onClick={handleImport}
               disabled={isSubmitting}
-              title="Reads migrations/*.sql from the storage repo's default branch"
+              title="Reads src/model/{entity}/index.ts from the storage repo's default branch (else express, else web)"
               className={`${detailPageStyles.secondaryButton} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               Import current data model
