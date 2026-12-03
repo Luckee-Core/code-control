@@ -35,6 +35,8 @@ const STATUS_BADGE: Record<DataModelDeliveryStatus, string> = {
   closed: `${BADGE} bg-gray-50 text-gray-500 border-gray-200`,
   failed: `${BADGE} bg-red-50 text-red-700 border-red-200`,
 };
+/** Recorded as already in the repo by Import current data model (no PR). */
+const IMPORTED_LABEL = 'Delivered (import)';
 const STATUS_LABEL: Record<DataModelDeliveryStatus, string> = {
   pending: 'Working',
   opened: 'PR open',
@@ -137,8 +139,13 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
     }
   }
 
+  const deliveryLabel = delivery
+    ? delivery.delivery_source === 'import' && delivery.status === 'merged'
+      ? IMPORTED_LABEL
+      : STATUS_LABEL[delivery.status]
+    : null;
   const statusLabel =
-    deliveringRole === mergingRoleKey(role) ? 'Merging…' : deliveringRole === role ? 'Working…' : delivery ? STATUS_LABEL[delivery.status] : null;
+    deliveringRole === mergingRoleKey(role) ? 'Merging…' : deliveringRole === role ? 'Working…' : deliveryLabel;
 
   return (
     <tr className={styles.row}>

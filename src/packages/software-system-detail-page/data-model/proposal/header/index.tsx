@@ -7,7 +7,7 @@ import {
   deleteDataModelProposalThunk,
 } from '@/store/thunks/data-model-proposals';
 import { formatDate } from '@/utils/date-time';
-import { STATUS_BADGE, STATUS_LABEL } from '../../status-badge';
+import { IMPORTED_BADGE, STATUS_BADGE, STATUS_LABEL } from '../../status-badge';
 import { downloadProposalJson } from './download-proposal-json';
 
 export const Header = () => {
@@ -41,6 +41,7 @@ export const Header = () => {
           <div className={styles.titleRow}>
             <h2 className={detailPageStyles.panelTitle}>Data model · v{proposal.version}</h2>
             <span className={STATUS_BADGE[proposal.status]}>{STATUS_LABEL[proposal.status]}</span>
+            {proposal.origin === 'import' ? <span className={IMPORTED_BADGE}>Imported</span> : null}
           </div>
           <p className={detailPageStyles.panelSubtitle}>
             {formatDate(proposal.created_at)}

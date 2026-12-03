@@ -1,6 +1,6 @@
 import type { DataModelProposal } from '@/model/data-model-proposal';
 import { requestJson } from '../request-json';
-import type { DataModelProposalDetail } from './types';
+import type { DataModelProposalDetail, ImportDataModelProposalResult } from './types';
 
 export type * from './types';
 
@@ -35,3 +35,10 @@ export const approveDataModelProposal = (id: string) =>
 /** DELETE /api/data/data-model-proposals/:id */
 export const deleteDataModelProposal = (id: string) =>
   requestJson<{ id: string }>(`${BASE}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** POST /api/data/data-model-proposals/import → 201 with the approved imported version (read from the storage repo's migrations) */
+export const importDataModelProposal = (softwareSystemId: string) =>
+  requestJson<ImportDataModelProposalResult>(`${BASE}/import`, {
+    method: 'POST',
+    body: { software_system_id: softwareSystemId },
+  });

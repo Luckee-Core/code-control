@@ -5,7 +5,7 @@ import { detailPageStyles } from '@/components/detail-page-styles';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { selectDataModelProposalThunk } from '@/store/thunks/data-model-proposals';
 import { formatDate } from '@/utils/date-time';
-import { STATUS_BADGE, STATUS_LABEL } from '../status-badge';
+import { IMPORTED_BADGE, STATUS_BADGE, STATUS_LABEL } from '../status-badge';
 
 export const Versions = () => {
   const dispatch = useAppDispatch();
@@ -44,6 +44,7 @@ export const Versions = () => {
                   <span className={styles.itemTop}>
                     <span className={styles.version}>v{proposal.version}</span>
                     <span className={STATUS_BADGE[proposal.status]}>{STATUS_LABEL[proposal.status]}</span>
+                    {proposal.origin === 'import' ? <span className={IMPORTED_BADGE}>Imported</span> : null}
                   </span>
                   <span className={styles.itemMeta}>
                     {proposal.proposal ? `${proposal.proposal.tables.length} tables` : '—'}
