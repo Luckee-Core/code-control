@@ -4,6 +4,7 @@ import type { SoftwareSystemRepo } from '@/model/software-system-repo';
 import { useAppDispatch } from '@/store';
 import { updateRepoRoleThunk } from '@/store/thunks/software-system-repos';
 import { CopyGitCloneButton } from './copy-git-clone-button';
+import { DeleteRepoButton } from './delete-repo-button';
 
 /** Roles a repo can play (repo_roles keys). Storage, express and web receive data-model PRs. */
 const ROLE_OPTIONS = [
@@ -55,11 +56,14 @@ export const Row = ({ repo }: RowProps) => {
         </select>
       </td>
       <td className={styles.actionsCell}>
-        {repo.repo_url ? (
-          <CopyGitCloneButton cloneUrl={repo.clone_url} repoUrl={repo.repo_url} />
-        ) : (
-          <span className={styles.creatingText}>Creating…</span>
-        )}
+        <div className={styles.actions}>
+          {repo.repo_url ? (
+            <CopyGitCloneButton cloneUrl={repo.clone_url} repoUrl={repo.repo_url} />
+          ) : (
+            <span className={styles.creatingText}>Creating…</span>
+          )}
+          <DeleteRepoButton repoId={repo.id} repoName={repo.name} />
+        </div>
       </td>
     </tr>
   );
@@ -81,6 +85,9 @@ const styles = {
   `,
   actionsCell: `
     px-3 py-2 text-xs text-gray-900 whitespace-nowrap
+  `,
+  actions: `
+    flex items-center gap-2
   `,
   name: `
     font-medium text-gray-900

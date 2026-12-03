@@ -61,7 +61,7 @@ const styles = {
   `,
   thActions: `
     px-3 py-2 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wide
-    bg-gray-100 border-b border-gray-300 whitespace-nowrap w-28
+    bg-gray-100 border-b border-gray-300 whitespace-nowrap w-36
   `,
   emptyCell: `
     px-3 py-8 text-xs text-gray-500 text-center

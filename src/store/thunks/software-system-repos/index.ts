@@ -7,3 +7,4 @@ export { linkExistingRepoThunk } from './link-existing-repo-thunk';
 export { setSelectedGithubOrgThunk } from './set-selected-github-org-thunk';
 export { updateRepoRoleThunk } from './update-repo-role-thunk';
 export { applySetupPresetThunk } from './apply-setup-preset-thunk';
+export { deleteRepoThunk } from './delete-repo-thunk';
