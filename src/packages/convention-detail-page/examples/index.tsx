@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/store';
 import { ConventionsBuilderActions } from '@/store/builders';
 import { deleteConventionExampleThunk } from '@/store/thunks/conventions';
 import { ExampleForm } from './form';
+import { isConventionsReadOnly } from '@/config/conventions-source';
 
 export const Examples = () => {
   const dispatch = useAppDispatch();
@@ -20,6 +21,8 @@ export const Examples = () => {
     [examples],
   );
 
+  const readOnly = isConventionsReadOnly();
+
   const handleDelete = (id: string, title: string) => {
     if (window.confirm(`Delete example "${title}"?`)) {
       void dispatch(deleteConventionExampleThunk(id));
@@ -33,7 +36,7 @@ export const Examples = () => {
           <h3 className={detailPageStyles.panelTitle}>Examples</h3>
           <p className={detailPageStyles.panelSubtitle}>Shown to the AI as ✅ correct / ❌ incorrect code.</p>
         </div>
-        {!builder.isExampleFormOpen ? (
+        {!readOnly && !builder.isExampleFormOpen ? (
           <button
             type="button"
             onClick={() => dispatch(ConventionsBuilderActions.openExampleForm())}
@@ -57,13 +60,15 @@ export const Examples = () => {
               </span>
               <span className={styles.exampleTitle}>{example.title}</span>
               {example.path_hint ? <span className={styles.path}>{example.path_hint}</span> : null}
-              <button
-                type="button"
-                onClick={() => handleDelete(example.id, example.title)}
-                className={styles.deleteButton}
-              >
-                Delete
-              </button>
+              {!readOnly ? (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(example.id, example.title)}
+                  className={styles.deleteButton}
+                >
+                  Delete
+                </button>
+              ) : null}
             </div>
             <pre className={styles.code}>{example.code}</pre>
             {example.note ? <p className={styles.note}>{example.note}</p> : null}

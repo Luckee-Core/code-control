@@ -3,6 +3,8 @@
 import { useEffect, useMemo } from 'react';
 import { detailPageStyles } from '@/components/detail-page-styles';
 import { ActionMessages, AiCalls, DraftActions, Findings, HandOff, LineageStrip, ReviewActions, RunHeader, RunningNotice, VersionsTabs } from '@/components/agent-runs';
+import { EditInConventionsManagerLink } from '@/components/edit-in-conventions-manager';
+import { isConventionsReadOnly } from '@/config/conventions-source';
 import { CONVENTION_AGENT_RUNS_PATH } from '@/config/routes';
 import { useBreadcrumbs } from '@/hooks';
 import { useAppDispatch, useAppSelector } from '@/store';
@@ -49,7 +51,15 @@ export const ConventionAgentRunDetailPage = () => {
   if (!detail || !run) return <p className={styles.loading}>Loading…</p>;
 
   const reviewing = run.status === 'needs_review';
-  const approveLabel = accepted.length === 0 ? 'Reject all proposals' : `Apply ${accepted.length} change${accepted.length === 1 ? '' : 's'}`;
+  const readOnly = isConventionsReadOnly();
+  const approveLabel = readOnly
+    ? 'Send decisions to Conventions Manager'
+    : accepted.length === 0
+      ? 'Reject all proposals'
+      : `Apply ${accepted.length} change${accepted.length === 1 ? '' : 's'}`;
+  const approveHint = readOnly
+    ? 'The proposals are change requests in Conventions Manager. Your decisions are recorded on this run; the convention owner applies them there, and template drafts follow once the edits land.'
+    : 'Accepted changes are written to the conventions (and the change ledger). Each affected template repo then gets a template agent draft.';
 
   return (
     <div className={detailPageStyles.page}>
@@ -102,14 +112,28 @@ export const ConventionAgentRunDetailPage = () => {
       <ReviewActions
         run={run}
         approveLabel={approveLabel}
-        approveHint="Accepted changes are written to the conventions (and the change ledger). Each affected template repo then gets a template agent draft."
+        approveHint={approveHint}
         rejectLabel="Reject all"
         reviseLabel="Revise"
         revisePlaceholder="What should the proposals do differently?"
         approveDisabledReason={undecided.length > 0 ? `Decide ${undecided.length} more proposal${undecided.length === 1 ? '' : 's'}` : null}
       />
 
-      {run.status === 'approved' ? (
+      {run.status !== 'needs_review' && run.output.handed_to_conventions_manager ? (
+        <section className={detailPageStyles.panel}>
+          <div className={styles.body}>
+            <p className={detailPageStyles.sectionTitle}>Handed to Conventions Manager</p>
+            <p className={styles.text}>
+              Recommended: accept {Array.isArray(run.output.recommended_accept_ids) ? run.output.recommended_accept_ids.length : 0}, reject{' '}
+              {Array.isArray(run.output.recommended_reject_ids) ? run.output.recommended_reject_ids.length : 0}. Review the change requests there.
+            </p>
+            <div>
+              <EditInConventionsManagerLink label="Open Conventions Manager" />
+            </div>
+          </div>
+        </section>
+      ) : null}
+      {run.status === 'approved' && !run.output.handed_to_conventions_manager ? (
         <HandOff title="Template agent drafts" runs={detail.children}>
           <p className={styles.text}>
             Applied {String(run.output.applied_count ?? 0)}, rejected {String(run.output.rejected_count ?? 0)}. Drafts collect these changes per template repo until you run them.

@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/store';
 import { ConventionsBuilderActions } from '@/store/builders';
 import { deleteConventionSourceThunk } from '@/store/thunks/conventions';
 import { SourceForm } from './form';
+import { isConventionsReadOnly } from '@/config/conventions-source';
 
 export const Sources = () => {
   const dispatch = useAppDispatch();
@@ -16,6 +17,8 @@ export const Sources = () => {
     () => Object.values(sources).sort((a, b) => a.repo.localeCompare(b.repo) || a.adr_path.localeCompare(b.adr_path)),
     [sources],
   );
+
+  const readOnly = isConventionsReadOnly();
 
   const handleDelete = (id: string) => {
     if (window.confirm('Remove this source?')) {
@@ -32,7 +35,7 @@ export const Sources = () => {
             Where this rule comes from (paths relative to ~/github). Copies/versions show ADR drift.
           </p>
         </div>
-        {!builder.isSourceFormOpen ? (
+        {!readOnly && !builder.isSourceFormOpen ? (
           <button
             type="button"
             onClick={() => dispatch(ConventionsBuilderActions.openSourceForm())}
@@ -68,9 +71,11 @@ export const Sources = () => {
                     {source.copy_count !== null ? `${source.copy_count} / ${source.variant_count ?? '?'}` : '—'}
                   </td>
                   <td className={styles.cell}>
-                    <button type="button" onClick={() => handleDelete(source.id)} className={styles.deleteButton}>
-                      Remove
-                    </button>
+                    {!readOnly ? (
+                      <button type="button" onClick={() => handleDelete(source.id)} className={styles.deleteButton}>
+                        Remove
+                      </button>
+                    ) : null}
                   </td>
                 </tr>
               ))}

@@ -7,6 +7,8 @@ import { listFilterBarStyles } from '@/components/list-filter-bar-styles';
 import { CONVENTIONS_CONTEXT_PATH, CONVENTIONS_VOCABULARY_PATH } from '@/config/routes';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { startConventionFormThunk } from '@/store/thunks/conventions';
+import { EditInConventionsManagerLink } from '@/components/edit-in-conventions-manager';
+import { isConventionsReadOnly } from '@/config/conventions-source';
 import { ConventionsFiltersActions } from '@/store/filters';
 import { filterConventions, listTopicNames } from '../filter-conventions';
 
@@ -111,13 +113,17 @@ export const Filters = () => {
         <Link href={CONVENTIONS_CONTEXT_PATH} className={detailPageStyles.secondaryButton}>
           AI context
         </Link>
-        <button
-          type="button"
-          onClick={() => void dispatch(startConventionFormThunk('new'))}
-          className={detailPageStyles.primaryButton}
-        >
-          New convention
-        </button>
+        {isConventionsReadOnly() ? (
+          <EditInConventionsManagerLink label="Edit in Conventions Manager" />
+        ) : (
+          <button
+            type="button"
+            onClick={() => void dispatch(startConventionFormThunk('new'))}
+            className={detailPageStyles.primaryButton}
+          >
+            New convention
+          </button>
+        )}
       </div>
     </div>
   );

@@ -5,6 +5,8 @@ import { detailPageStyles } from '@/components/detail-page-styles';
 import { SEVERITY_BADGE, STATUS_BADGE, badgeBase } from '@/packages/conventions/badges';
 import { useAppSelector } from '@/store';
 import { formatDate } from '@/utils/date-time';
+import { EditInConventionsManagerLink } from '@/components/edit-in-conventions-manager';
+import { isConventionsReadOnly } from '@/config/conventions-source';
 import { DeleteButton } from './header/buttons/delete';
 import { EditButton } from './header/buttons/edit';
 import { StatusButton } from './header/buttons/status';
@@ -37,9 +39,15 @@ export const Overview = () => {
           <p className={styles.key}>{current.key}</p>
         </div>
         <div className={styles.actions}>
-          <StatusButton />
-          <EditButton />
-          <DeleteButton />
+          {isConventionsReadOnly() ? (
+            <EditInConventionsManagerLink />
+          ) : (
+            <>
+              <StatusButton />
+              <EditButton />
+              <DeleteButton />
+            </>
+          )}
         </div>
       </div>
       <div className={`${detailPageStyles.panelBody} ${styles.body}`}>
