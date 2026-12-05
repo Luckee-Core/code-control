@@ -13,12 +13,13 @@ const EMPTY: AiCostCall[] = [];
 const SOURCE_LABEL: Record<AiCostSource, string> = {
   data_model: 'Data model',
   ticket_build: 'Ticket builds',
+  ticket_build_code_plan: 'Code plans',
   pr_agent: 'PR agent',
   convention_agent: 'Convention agent',
   template_agent: 'Template agent',
 };
 
-const SOURCE_ORDER: AiCostSource[] = ['data_model', 'ticket_build', 'pr_agent', 'convention_agent', 'template_agent'];
+const SOURCE_ORDER: AiCostSource[] = ['data_model', 'ticket_build', 'ticket_build_code_plan', 'pr_agent', 'convention_agent', 'template_agent'];
 
 /** The model that was billed: the fallback model when one served the call, else the requested one. */
 const billedModel = (call: AiCostCall): string => call.served_by_model || call.model;

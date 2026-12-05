@@ -1,27 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { formFieldStyles } from '@/components/form-field-styles';
 import { useAppDispatch } from '@/store';
 import { updateTicketBuildRepoThunk } from '@/store/thunks/ticket-builds';
+import type { TicketBuildCodePlanRepo } from '@/model/ticket-build-code-plan-repo';
 import type { TicketBuildRepo } from '@/model/ticket-build-repo';
 import { REPO_STATUS } from '../../status-badges';
 
 type RepoPlanCardProps = {
   repo: TicketBuildRepo;
+  /** This repo's file plan in the shown code plan version (null while it loads). */
+  planRepo: TicketBuildCodePlanRepo | null;
   editable: boolean;
 };
 
-/** One repo's plan: role, include toggle, plan text (saved on blur), PR status once building. */
+/** One repo in the code plan: role, include toggle, PR status, its file list and verification (ADR 013). */
 export const RepoPlanCard = (props: RepoPlanCardProps) => {
-  const { repo, editable } = props;
+  const { repo, planRepo, editable } = props;
   const dispatch = useAppDispatch();
-  const [draft, setDraft] = useState(repo.plan_text);
-  useEffect(() => setDraft(repo.plan_text), [repo.plan_text]);
   const badge = REPO_STATUS[repo.status];
+  const changes = planRepo?.changes_needed ?? false;
 
   return (
-    <div className={repo.included ? styles.card : styles.cardMuted}>
+    <div className={repo.included && changes ? styles.card : styles.cardMuted}>
       <div className={styles.header}>
         <span className={styles.role}>{repo.role}</span>
         <span className={styles.name}>{repo.repo_full_name}</span>
@@ -36,23 +36,26 @@ export const RepoPlanCard = (props: RepoPlanCardProps) => {
             <input
               type="checkbox"
               checked={repo.included}
-              onChange={(event) => void dispatch(updateTicketBuildRepoThunk(repo.id, { included: event.target.checked }))}
+              onChange={(event) => void dispatch(updateTicketBuildRepoThunk(repo.id, event.target.checked))}
             />
             Include
           </label>
         ) : null}
       </div>
       {repo.error ? <p className={styles.error}>{repo.error}</p> : null}
-      <textarea
-        aria-label={`Plan for ${repo.repo_full_name}`}
-        className={`${formFieldStyles.codeTextarea} ${styles.text}`}
-        value={draft}
-        readOnly={!editable}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={() => {
-          if (editable && draft !== repo.plan_text) void dispatch(updateTicketBuildRepoThunk(repo.id, { planText: draft }));
-        }}
-      />
+      {planRepo ? (
+        <>
+          <pre className={styles.text}>{planRepo.files_md}</pre>
+          {planRepo.verification_md ? (
+            <>
+              <p className={styles.label}>Verification</p>
+              <pre className={styles.text}>{planRepo.verification_md}</pre>
+            </>
+          ) : null}
+        </>
+      ) : (
+        <p className={styles.muted}>{repo.included ? 'Loading the file plan…' : 'Excluded from this build.'}</p>
+      )}
     </div>
   );
 };
@@ -66,5 +69,7 @@ const styles = {
   link: `text-xs font-medium text-blue-700 hover:underline`,
   toggle: `ml-auto flex items-center gap-1 text-xs text-gray-700 cursor-pointer`,
   error: `text-xs text-red-700 bg-red-50 border border-red-200 rounded px-2 py-1 whitespace-pre-wrap`,
-  text: `min-h-40`,
+  label: `text-xs font-semibold text-gray-700`,
+  muted: `text-xs text-gray-500`,
+  text: `whitespace-pre-wrap break-words font-mono text-xs text-gray-800 bg-gray-50 border border-gray-200 rounded p-3`,
 };

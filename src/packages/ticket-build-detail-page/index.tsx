@@ -6,6 +6,7 @@ import { SOFTWARE_SYSTEM_DETAIL_PAGE_PATH, SOFTWARE_SYSTEMS_PATH } from '@/confi
 import { TICKET_BUILD_POLL_MS } from '@/config/ticket-builds';
 import { useBreadcrumbs } from '@/hooks';
 import { useAppDispatch, useAppSelector } from '@/store';
+import { getTicketBuildCodePlansByBuildIdThunk } from '@/store/thunks/ticket-build-code-plans';
 import { getTicketBuildReposByBuildIdThunk, refreshCurrentTicketBuildThunk } from '@/store/thunks/ticket-builds';
 import { TicketBuildAudit } from './audit';
 import { TicketBuildPlan } from './plan';
@@ -13,8 +14,8 @@ import { isTicketBuildActive } from './status-badges';
 import { TicketBuildSummaryCard } from './summary-card';
 
 /**
- * Ticket build detail: summary + actions, the plan (review and edit), per-repo PR status, AI calls.
- * Polls the build (and its repos) while it is planning or building.
+ * Ticket build detail: summary + actions, the code plan (versions, sections, per-repo files), per-repo
+ * PR status, AI calls. Polls the build, its repos and its code plans while it is planning or building.
  */
 export const TicketBuildDetailPage = () => {
   const dispatch = useAppDispatch();
@@ -31,13 +32,17 @@ export const TicketBuildDetailPage = () => {
     if (!build.id) return;
     void dispatch(refreshCurrentTicketBuildThunk());
     void dispatch(getTicketBuildReposByBuildIdThunk(build.id));
+    void dispatch(getTicketBuildCodePlansByBuildIdThunk(build.id));
   }, [build.id, dispatch]);
 
   const active = build.id !== '' && isTicketBuildActive(build.status);
   useEffect(() => {
     if (!active) return undefined;
     const id = window.setInterval(() => {
-      void dispatch(refreshCurrentTicketBuildThunk()).then(() => dispatch(getTicketBuildReposByBuildIdThunk(build.id)));
+      void dispatch(refreshCurrentTicketBuildThunk()).then(() => {
+        void dispatch(getTicketBuildReposByBuildIdThunk(build.id));
+        void dispatch(getTicketBuildCodePlansByBuildIdThunk(build.id));
+      });
     }, TICKET_BUILD_POLL_MS);
     return () => window.clearInterval(id);
   }, [active, build.id, dispatch]);

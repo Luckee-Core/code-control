@@ -3,8 +3,9 @@ import { TicketBuildBuilderActions } from '../../builders';
 import { CurrentTicketBuildActions } from '../../current';
 import { TicketBuildsActions } from '../../dumps';
 import type { AppThunk } from '../../types';
+import { getTicketBuildCodePlansByBuildIdThunk } from '../ticket-build-code-plans';
 
-/** Re-plans the current build with the feedback draft. */
+/** Revises the current build's code plan with the feedback draft (a new version; ADR 013). */
 export const reviseTicketBuildThunk = (): AppThunk<Promise<202 | 400 | 500>> => {
   return async (dispatch, getState) => {
     const id = getState().currentTicketBuild.id;
@@ -19,6 +20,8 @@ export const reviseTicketBuildThunk = (): AppThunk<Promise<202 | 400 | 500>> => 
     dispatch(CurrentTicketBuildActions.setCurrentTicketBuild(response.data));
     dispatch(TicketBuildBuilderActions.setFeedbackDraft(''));
     dispatch(TicketBuildBuilderActions.setReviseOpen(false));
+    dispatch(TicketBuildBuilderActions.setSelectedCodePlanId(null));
+    await dispatch(getTicketBuildCodePlansByBuildIdThunk(id));
     dispatch(TicketBuildBuilderActions.setSubmitStatus({ status: 'idle' }));
     return 202;
   };

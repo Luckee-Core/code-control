@@ -18,6 +18,7 @@ export const EMPTY_TICKET_BUILD: TicketBuild = {
   output_tokens: 0,
   error: null,
   approved_at: null,
+  approved_code_plan_id: null,
   ops_synced_at: null,
   created_at: '',
   updated_at: '',

@@ -6,6 +6,7 @@ export * from './conventions';
 export * from './data-model-proposals';
 export * from './data-model-deliveries';
 export * from './ticket-builds';
+export * from './ticket-build-code-plans';
 export * from './agent-runs';
 export * from './convention-changes';
 export * from './system-build-runs';

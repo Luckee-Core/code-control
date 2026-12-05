@@ -19,10 +19,6 @@ export const listTicketBuildsBySoftwareSystemId = (softwareSystemId: string) =>
 /** GET /api/data/ticket-builds/:id — polling target (syncs agents and PRs) */
 export const getTicketBuild = (id: string) => requestJson<TicketBuild>(`${BASE}/${encodeURIComponent(id)}`);
 
-/** PATCH /api/data/ticket-builds/:id { contract_text } */
-export const updateTicketBuildContract = (id: string, contractText: string) =>
-  requestJson<TicketBuild>(`${BASE}/${encodeURIComponent(id)}`, { method: 'PATCH', body: { contract_text: contractText } });
-
 /** POST /api/data/ticket-builds/:id/revise { feedback } */
 export const reviseTicketBuild = (id: string, feedback: string) =>
   requestJson<TicketBuild>(`${BASE}/${encodeURIComponent(id)}/revise`, { method: 'POST', body: { feedback } });
@@ -35,14 +31,11 @@ export const startTicketBuild = (id: string) =>
 export const listTicketBuildRepos = (ticketBuildId: string) =>
   requestJson<TicketBuildRepo[]>(`/api/data/ticket-build-repos?ticket_build_id=${encodeURIComponent(ticketBuildId)}`);
 
-/** PATCH /api/data/ticket-build-repos/:id { plan_text?, included? } */
-export const updateTicketBuildRepo = (id: string, input: { planText?: string; included?: boolean }) =>
+/** PATCH /api/data/ticket-build-repos/:id { included } */
+export const updateTicketBuildRepo = (id: string, included: boolean) =>
   requestJson<TicketBuildRepo>(`/api/data/ticket-build-repos/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    body: {
-      ...(input.planText !== undefined ? { plan_text: input.planText } : {}),
-      ...(input.included !== undefined ? { included: input.included } : {}),
-    },
+    body: { included },
   });
 
 /** GET /api/data/ticket-build-ai-exchanges?ticket_build_id= */

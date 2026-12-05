@@ -9,6 +9,8 @@ type TicketBuildBuilderState = {
   feedbackDraft: string;
   isReviseOpen: boolean;
   isLoadingList: boolean;
+  /** Code plan version shown on the detail page (null = newest). */
+  selectedCodePlanId: string | null;
 };
 
 const initialState: TicketBuildBuilderState = {
@@ -17,6 +19,7 @@ const initialState: TicketBuildBuilderState = {
   feedbackDraft: '',
   isReviseOpen: false,
   isLoadingList: false,
+  selectedCodePlanId: null,
 };
 
 const ticketBuildBuilderSlice = createSlice({
@@ -35,6 +38,9 @@ const ticketBuildBuilderSlice = createSlice({
     },
     setLoadingList: (state, action: PayloadAction<boolean>) => {
       state.isLoadingList = action.payload;
+    },
+    setSelectedCodePlanId: (state, action: PayloadAction<string | null>) => {
+      state.selectedCodePlanId = action.payload;
     },
     reset: () => initialState,
   },
