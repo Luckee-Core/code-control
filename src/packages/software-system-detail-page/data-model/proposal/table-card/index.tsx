@@ -2,6 +2,7 @@
 
 import { detailPageStyles } from '@/components/detail-page-styles';
 import type { ProposalWarning, ProposedColumn, ProposedTable } from '@/model/data-model-proposal';
+import { Fragment } from 'react';
 import { useAppSelector } from '@/store';
 
 type TableCardProps = {
@@ -30,6 +31,7 @@ export const TableCard = ({ table, warnings }: TableCardProps) => {
         <div className={styles.titleBlock}>
           <div className={styles.titleRow}>
             <h3 className={styles.tableName}>{table.name}</h3>
+            {table.renamed_from ? <span className={styles.renamed}>renamed from {table.renamed_from}</span> : null}
             <span className={styles.tag}>{table.archetype}</span>
             <span className={styles.tag}>{table.lifecycle}</span>
             {warnings.length > 0 ? <span className={styles.warnTag}>{warnings.length} findings</span> : null}
@@ -71,17 +73,11 @@ export const TableCard = ({ table, warnings }: TableCardProps) => {
             {table.columns.map((column) => {
               const findings = columnWarnings(column.name);
               return (
-                <tr key={column.name} className={styles.row}>
+                <Fragment key={column.name}>
+                <tr className={findings.length > 0 ? styles.rowWithFindings : styles.row}>
                   <td className={`${styles.td} ${styles.mono} ${styles.colName}`}>
                     {column.name}
-                    {findings.map((warning, index) => (
-                      <div
-                        key={index}
-                        className={warning.severity === 'error' ? styles.inlineError : styles.inlineWarning}
-                      >
-                        {warning.message}
-                      </div>
-                    ))}
+                    {column.renamed_from ? <div className={styles.renamedColumn}>was {column.renamed_from}</div> : null}
                   </td>
                   <td className={`${styles.td} ${styles.mono}`}>
                     {column.type}
@@ -107,6 +103,19 @@ export const TableCard = ({ table, warnings }: TableCardProps) => {
                   </td>
                   <td className={`${styles.td} ${styles.description}`}>{column.description}</td>
                 </tr>
+                {/* Findings get their own row so long messages never widen the column-name cell. */}
+                {findings.length > 0 ? (
+                  <tr className={styles.row}>
+                    <td className={styles.findingsCell} colSpan={7}>
+                      {findings.map((warning, index) => (
+                        <div key={index} className={warning.severity === 'error' ? styles.inlineError : styles.inlineWarning}>
+                          {warning.message}
+                        </div>
+                      ))}
+                    </td>
+                  </tr>
+                ) : null}
+                </Fragment>
               );
             })}
           </tbody>
@@ -133,6 +142,10 @@ const styles = {
     border-b border-gray-200 bg-white whitespace-nowrap
   `,
   row: `border-b border-gray-100 align-top`,
+  rowWithFindings: `align-top`,
+  findingsCell: `px-3 pb-1.5 pt-0`,
+  renamed: `text-[10px] font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded px-1.5 py-0.5`,
+  renamedColumn: `text-[10px] font-sans font-normal text-blue-700`,
   standardRow: `border-b border-gray-100 bg-gray-50/60 text-gray-400`,
   td: `px-3 py-1.5 text-gray-800`,
   mono: `font-mono`,

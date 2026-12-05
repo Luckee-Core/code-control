@@ -4,7 +4,7 @@ import type { AgentRunSummary } from '@/api/agent-runs';
 /** Open runs per agent (sidebar badges). */
 type AgentRunSummaryState = AgentRunSummary;
 
-const initialState: AgentRunSummaryState = { pr: { waiting: 0 }, convention: { waiting: 0 }, template: { waiting: 0 } };
+const initialState: AgentRunSummaryState = { pr: { waiting: 0 }, convention: { waiting: 0 }, template: { waiting: 0 }, model_change: { waiting: 0 } };
 
 export const agentRunSummarySlice = createSlice({
   name: 'agentRunSummary',

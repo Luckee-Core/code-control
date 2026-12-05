@@ -7,6 +7,7 @@ export { conventionExamplesReducer, ConventionExamplesActions } from './conventi
 export { conventionSourcesReducer, ConventionSourcesActions } from './convention-sources';
 export { dataModelProposalsReducer, DataModelProposalsActions } from './data-model-proposals';
 export { dataModelDeliveriesReducer, DataModelDeliveriesActions, deliveryTargetsKey } from './data-model-deliveries';
+export { dataModelChangesReducer, DataModelChangesActions } from './data-model-changes';
 export { setupPresetsReducer, SetupPresetsActions } from './setup-presets';
 export { setupPresetResultsReducer, SetupPresetResultsActions } from './setup-preset-results';
 export {

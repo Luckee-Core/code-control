@@ -12,7 +12,7 @@ export const ReviseForm = () => {
   const isSubmitting = submitStatus === 'submitting';
 
   return (
-    <section className={detailPageStyles.panel}>
+    <section id="data-model-revise-form" className={detailPageStyles.panel}>
       <div className={detailPageStyles.panelHeader}>
         <div>
           <h2 className={detailPageStyles.panelTitle}>Revise</h2>

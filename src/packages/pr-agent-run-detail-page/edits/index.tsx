@@ -6,10 +6,10 @@ import { DiffView, Findings } from '@/components/agent-runs';
 import type { AgentRunFinding, PrAgentEdit } from '@/model/agent-run';
 import { AgentRunsBuilderActions, useAppDispatch, useAppSelector } from '@/store';
 
-type EditsProps = { edits: PrAgentEdit[]; findings: AgentRunFinding[]; notes: string[]; omitted: string[] };
+type EditsProps = { edits: PrAgentEdit[]; findings: AgentRunFinding[]; notes: string[]; omitted: string[]; title?: string };
 
 /** The PR agent's proposed edits: file list, diff per file, explanation, checks. */
-export const Edits = ({ edits, findings, notes, omitted }: EditsProps) => {
+export const Edits = ({ edits, findings, notes, omitted, title = 'Proposed changes to the PR' }: EditsProps) => {
   const dispatch = useAppDispatch();
   const selectedPath = useAppSelector((state) => state.agentRunsBuilder.selectedPath);
   const selected = useMemo(() => edits.find((edit) => edit.path === selectedPath) ?? edits[0] ?? null, [edits, selectedPath]);
@@ -25,7 +25,7 @@ export const Edits = ({ edits, findings, notes, omitted }: EditsProps) => {
     <section className={detailPageStyles.panel}>
       <div className={detailPageStyles.panelHeader}>
         <div>
-          <h2 className={detailPageStyles.panelTitle}>Proposed changes to the PR</h2>
+          <h2 className={detailPageStyles.panelTitle}>{title}</h2>
           <p className={detailPageStyles.panelSubtitle}>{summary}. Nothing is committed until you approve.</p>
         </div>
       </div>

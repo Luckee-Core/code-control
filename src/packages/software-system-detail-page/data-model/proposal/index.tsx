@@ -3,7 +3,7 @@
 import { detailPageStyles } from '@/components/detail-page-styles';
 import { useAppSelector } from '@/store';
 import { AiCalls } from './ai-calls';
-import { Deliver } from './deliver';
+import { Changes } from './changes';
 import { Header } from './header';
 import { Notes } from './notes';
 import { ReviseForm } from './revise-form';
@@ -32,7 +32,7 @@ export const Proposal = () => {
   return (
     <div className={styles.stack}>
       <Header />
-      {proposal.status === 'approved' && proposal.proposal ? <Deliver proposalId={proposal.id} kind="model" /> : null}
+      {proposal.status === 'approved' && proposal.proposal ? <Changes proposalId={proposal.id} /> : null}
       {proposal.proposal && proposal.status !== 'running' ? <ReviseForm /> : null}
       {proposal.status === 'running' ? <RunningState /> : null}
       {proposal.status === 'failed' ? (

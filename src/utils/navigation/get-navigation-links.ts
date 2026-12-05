@@ -9,6 +9,8 @@ import {
   CONVENTIONS_VOCABULARY_PATH,
   CUSTOMERS_PATH,
   DASHBOARD_PATH,
+  MODEL_CHANGE_RUN_DETAIL_PAGE_PATH,
+  MODEL_CHANGE_RUNS_PATH,
   PR_AGENT_RUN_DETAIL_PAGE_PATH,
   PR_AGENT_RUNS_PATH,
   SOFTWARE_SYSTEMS_PATH,
@@ -26,6 +28,7 @@ export const getNavigationLinks = (): NavigationLink[] => {
     { name: 'Customers', href: CUSTOMERS_PATH },
     { name: 'Software systems', href: SOFTWARE_SYSTEMS_PATH },
     { name: 'PR feedback', href: PR_AGENT_RUNS_PATH, badge: 'pr', activePrefixes: [PR_AGENT_RUN_DETAIL_PAGE_PATH] },
+    { name: 'Data model changes', href: MODEL_CHANGE_RUNS_PATH, badge: 'model_change', activePrefixes: [MODEL_CHANGE_RUN_DETAIL_PAGE_PATH] },
     {
       name: 'Conventions',
       href: CONVENTIONS_PATH,

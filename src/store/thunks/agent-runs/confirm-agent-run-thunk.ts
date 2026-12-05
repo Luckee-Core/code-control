@@ -24,6 +24,13 @@ export const confirmAgentRunThunk = (): AppThunk<Promise<200 | 400 | 500>> => as
       return 500;
     }
   }
+  if (detail.run.agent === 'model_change') {
+    const saved = await updateAgentRunDraft(runId, { feedback: builder.draftFeedback });
+    if (!saved.success) {
+      dispatch(AgentRunsBuilderActions.setAction({ action: '', error: saved.error ?? 'Could not save the draft' }));
+      return 500;
+    }
+  }
   const scope =
     detail.run.agent === 'template'
       ? Object.entries(builder.scope).filter(([, included]) => included).map(([id]) => id)

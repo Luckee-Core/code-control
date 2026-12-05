@@ -4,6 +4,7 @@ export const AGENT_LABEL: Record<AgentKind, string> = {
   pr: 'PR agent',
   convention: 'Convention agent',
   template: 'Template agent',
+  model_change: 'Data model change',
 };
 
 export const STATUS_LABEL: Record<AgentRunStatus, string> = {

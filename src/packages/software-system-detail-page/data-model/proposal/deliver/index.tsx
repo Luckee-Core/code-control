@@ -41,6 +41,10 @@ const COPY: Record<DataModelDeliveryKind, { title: string; subtitle: string }> =
     subtitle:
       'Opens one pull request on the web repo with the home screen at /dashboard: one summary card per table (join tables skipped) with its row count, active vs archived and counts per value of the first enum column, plus the most recently updated rows across tables. Adds Dashboard as the first sidebar link and redirects / to it unless the root page was customized. Needs the API and Layout PRs merged first. Cards and recent activity are regenerated on every delivery; deliver again after adding list or detail pages to link them.',
   },
+  change: {
+    title: 'Changes',
+    subtitle: 'Change PRs are opened from the Changes panel.',
+  },
   dispatcher: {
     title: 'Project dispatcher',
     subtitle:

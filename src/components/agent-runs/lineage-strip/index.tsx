@@ -10,7 +10,7 @@ import { AGENT_LABEL, STATUS_BADGE, STATUS_LABEL } from '../agent-run-labels';
 
 type LineageStripProps = { lineage: AgentRun[]; handOffs: AgentRun[]; currentId: string };
 
-const ORDER = { pr: 0, convention: 1, template: 2 } as const;
+const ORDER = { model_change: 0, pr: 0, convention: 1, template: 2 } as const;
 const FINAL_HIDDEN = new Set(['superseded']);
 
 /**

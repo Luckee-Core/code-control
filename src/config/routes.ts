@@ -1,3 +1,5 @@
+import type { AgentKind } from '@/model/agent-run';
+
 export const DASHBOARD_PATH = '/dashboard';
 export const CUSTOMERS_PATH = '/customers';
 export const CUSTOMER_DETAIL_PAGE_PATH = '/customer-detail-page';
@@ -17,17 +19,21 @@ export const CONVENTION_AGENT_RUN_DETAIL_PAGE_PATH = '/convention-agent-run-deta
 export const CONVENTIONS_HISTORY_PATH = '/conventions-history';
 export const TEMPLATE_AGENT_RUNS_PATH = '/template-agent-runs';
 export const TEMPLATE_AGENT_RUN_DETAIL_PAGE_PATH = '/template-agent-run-detail-page';
+export const MODEL_CHANGE_RUNS_PATH = '/model-change-runs';
+export const MODEL_CHANGE_RUN_DETAIL_PAGE_PATH = '/model-change-run-detail-page';
 
 /** Detail page for each agent's runs. */
-export const AGENT_RUN_DETAIL_PATHS: Record<'pr' | 'convention' | 'template', string> = {
+export const AGENT_RUN_DETAIL_PATHS: Record<AgentKind, string> = {
   pr: PR_AGENT_RUN_DETAIL_PAGE_PATH,
+  model_change: MODEL_CHANGE_RUN_DETAIL_PAGE_PATH,
   convention: CONVENTION_AGENT_RUN_DETAIL_PAGE_PATH,
   template: TEMPLATE_AGENT_RUN_DETAIL_PAGE_PATH,
 };
 
 /** List page for each agent's runs. */
-export const AGENT_RUN_LIST_PATHS: Record<'pr' | 'convention' | 'template', string> = {
+export const AGENT_RUN_LIST_PATHS: Record<AgentKind, string> = {
   pr: PR_AGENT_RUNS_PATH,
+  model_change: MODEL_CHANGE_RUNS_PATH,
   convention: CONVENTION_AGENT_RUNS_PATH,
   template: TEMPLATE_AGENT_RUNS_PATH,
 };

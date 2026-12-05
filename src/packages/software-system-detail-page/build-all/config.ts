@@ -6,6 +6,7 @@ import type { SoftwareSystemTab } from '@/store/builders';
 /** The tab each delivery kind lives on (a step row opens it). */
 export const STEP_TAB: Record<DataModelDeliveryKind, SoftwareSystemTab> = {
   model: 'Data model',
+  change: 'Data model',
   crud: 'API',
   layout: 'Layout',
   list: 'Tables',

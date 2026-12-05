@@ -30,6 +30,20 @@ export const RUN_COLUMNS: Record<AgentKind, RunColumn[]> = {
     { label: 'Created', render: (run) => when(run.created_at) },
     { label: 'Finished', render: (run) => when(run.finished_at) },
   ],
+  model_change: [
+    { label: 'Project', render: (run) => run.software_system_name ?? '—' },
+    { label: 'Repo / role', render: (run) => (run.delivery ? `${run.delivery.repo_full_name.split('/')[1]} · ${run.delivery.role}` : run.role_key ?? '—') },
+    { label: 'PR', render: (run) => (run.delivery?.pr_number ? link(run.delivery.pr_url, `#${run.delivery.pr_number}`) : '—') },
+    { label: 'Version', render: (run) => `v${run.version}` },
+    {
+      label: 'Files',
+      render: (run) =>
+        typeof run.output.edit_count === 'number' ? String(Number(run.output.edit_count) + Number(run.output.delete_count ?? 0) + Number(run.output.shared_count ?? 0)) : '—',
+    },
+    { label: 'Checks', render: (run) => (errors(run) > 0 ? <span className={`${PILL} bg-red-50 text-red-700 border-red-200`}>{errorLabel(run)}</span> : '—') },
+    { label: 'Created', render: (run) => when(run.created_at) },
+    { label: 'Finished', render: (run) => when(run.finished_at) },
+  ],
   convention: [
     { label: 'Source', render: (run) => run.software_system_name ?? 'Manual' },
     { label: 'Role', render: (run) => run.role_key ?? '—' },

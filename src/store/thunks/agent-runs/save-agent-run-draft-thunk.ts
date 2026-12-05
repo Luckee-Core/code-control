@@ -16,6 +16,7 @@ export const saveAgentRunDraftThunk = (): AppThunk<Promise<200 | 400 | 500>> => 
     updateAgentRunDraft(runId, {
       instructions: builder.instructions,
       ...(agent === 'pr' ? { feedback: builder.draftFeedback, focus_paths: builder.draftFocusPaths } : {}),
+      ...(agent === 'model_change' ? { feedback: builder.draftFeedback } : {}),
     });
   dispatch(AgentRunsBuilderActions.setAction({ action: 'save' }));
   const response = await call();

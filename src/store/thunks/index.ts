@@ -5,6 +5,7 @@ export * from './studio-stack';
 export * from './conventions';
 export * from './data-model-proposals';
 export * from './data-model-deliveries';
+export * from './data-model-changes';
 export * from './ticket-builds';
 export * from './ticket-build-code-plans';
 export * from './agent-runs';
