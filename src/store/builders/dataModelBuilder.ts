@@ -10,6 +10,8 @@ type DataModelBuilderState = {
   feedbackDraft: string;
   /** Option picked per open question (by question index); unset means the recommended option. */
   questionAnswers: Record<number, string>;
+  /** Revise also asks the AI to fix the convention findings (on by default). */
+  includeFindings: boolean;
   isLoading: boolean;
   loadError: string | null;
   submitStatus: SubmitStatus;
@@ -22,6 +24,7 @@ const initialState: DataModelBuilderState = {
   contextDraft: '',
   feedbackDraft: '',
   questionAnswers: {},
+  includeFindings: true,
   isLoading: false,
   loadError: null,
   submitStatus: 'idle',
@@ -44,6 +47,7 @@ const dataModelBuilderSlice = createSlice({
       state.selectedProposalId = action.payload;
       state.feedbackDraft = '';
       state.questionAnswers = {};
+      state.includeFindings = true;
       state.submitStatus = 'idle';
       state.submitError = null;
     },
@@ -55,6 +59,9 @@ const dataModelBuilderSlice = createSlice({
     },
     setQuestionAnswer: (state, action: PayloadAction<{ index: number; label: string }>) => {
       state.questionAnswers[action.payload.index] = action.payload.label;
+    },
+    setIncludeFindings: (state, action: PayloadAction<boolean>) => {
+      state.includeFindings = action.payload;
     },
     setSubmitStatus: (state, action: PayloadAction<{ status: SubmitStatus; error?: string | null }>) => {
       state.submitStatus = action.payload.status;

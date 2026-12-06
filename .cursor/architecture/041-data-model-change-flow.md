@@ -10,7 +10,7 @@ After a version is in the repos (imported or delivered), the next approved versi
 
 ## Decision
 
-- **Fix with AI** (`data-model/proposal/warnings/fix-with-ai`): puts the convention findings into the Revise box (`utils/data-model/build-fix-feedback.ts`) and scrolls to it. Nothing runs until Revise. The prompt asks for `renamed_from` on renames so data is kept.
+- **Revise fixes the findings** (`data-model/proposal/revise-form`): a "Fix the N convention findings" checkbox, on by default, adds the findings to the revise feedback (`utils/data-model/build-fix-feedback.ts`, read by `reviseDataModelProposalThunk`), so Revise works with an empty box. Import notes (`import_*`) are informational and left out. The feedback asks for `renamed_from` on renames so data is kept.
 - **Renames are visible** on the table cards: `renamed from x` on a table, `was x` under a column. Column findings render in their own full-width row so long messages never widen the column cell.
 - **Changes panel** (`data-model/proposal/changes/`) replaces Deliver on an approved version when an earlier version is delivered. It renders Deliver itself when nothing is delivered yet (`baseline: null`), so the proposal view only knows about Changes.
   - Header: "Changes since vN", counts, **Create PRs** (title says why it is disabled: errors, drops not confirmed, nothing to change). After a start it reads "Create remaining PRs" for repos without an active run or open PR.

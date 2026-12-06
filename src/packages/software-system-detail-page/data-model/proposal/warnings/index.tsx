@@ -3,7 +3,6 @@
 import { detailPageStyles } from '@/components/detail-page-styles';
 import type { ProposalWarning } from '@/model/data-model-proposal';
 import { useAppSelector } from '@/store';
-import { FixWithAi } from './fix-with-ai';
 
 const EMPTY: ProposalWarning[] = [];
 
@@ -12,7 +11,6 @@ export const Warnings = () => {
   const warnings = useAppSelector((state) =>
     selectedId ? state.dataModelProposals[selectedId]?.warnings ?? EMPTY : EMPTY,
   );
-  const status = useAppSelector((state) => (selectedId ? state.dataModelProposals[selectedId]?.status : undefined));
 
   if (warnings.length === 0) {
     return <p className={styles.clean}>Passes every automated data-model convention check.</p>;
@@ -29,7 +27,6 @@ export const Warnings = () => {
             {errors} errors (MUST/NEVER) · {warnings.length - errors} warnings (SHOULD/AVOID)
           </p>
         </div>
-        {status !== 'running' ? <FixWithAi warnings={warnings} /> : null}
       </div>
       <ul className={styles.list}>
         {warnings.map((warning, index) => (
