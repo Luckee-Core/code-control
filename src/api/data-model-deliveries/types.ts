@@ -8,7 +8,10 @@ export type RenderedFile = {
   role: DeliveryRole;
   path: string;
   content: string;
-  action: 'create' | 'update';
+  /** delete = a file the previously delivered version generated that this one no longer does. */
+  action: 'create' | 'update' | 'delete';
+  /** Update previews only: what the default branch has now (null for a new file). */
+  previous_content?: string | null;
 };
 
 /** A convention check result for a rendered file. */
@@ -25,6 +28,17 @@ export type DeliveryTarget = {
   role: DeliveryRole;
   repo: SoftwareSystemRepo | null;
   delivery: DataModelDelivery | null;
+  /** API and page tabs: the older version this repo merged for the tab, so this version is an update (express ADR 015). */
+  update_from: { proposal_id: string; version: number } | null;
+};
+
+/** What an update changes between the version a repo has for a tab and the approved one. */
+export type DeliveryUpdate = {
+  from_proposal_id: string;
+  from_version: number;
+  to_version: number;
+  added_tables: string[];
+  removed_tables: string[];
 };
 
 /** GET /api/data/data-model-deliveries/preview */
@@ -34,6 +48,8 @@ export type DeliveryPreview = {
   base_branch: string;
   files: RenderedFile[];
   findings: RenderFinding[];
+  /** Set for an update: only files that change are listed, each with previous_content. */
+  update: DeliveryUpdate | null;
 };
 
 /** GET /api/data/data-model-deliveries/screenshot: the template's preview page as a PNG (2x). */

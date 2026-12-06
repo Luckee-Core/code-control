@@ -57,7 +57,8 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
   const autoMerge = useAppSelector((state) => state.dataModelDeliveryBuilder.autoMerge);
   const agentRuns = useAppSelector((state) => state.agentRuns);
   const templateHeads = useAppSelector((state) => state.templateHeads);
-  const { role, repo, delivery } = target;
+  const { role, repo, delivery, update_from: updateFrom } = target;
+  const isUpdate = Boolean(updateFrom) && delivery?.status !== 'merged';
   const isBusy = deliveringRole !== '';
   const rowBusy = deliveringRole === role || deliveringRole === mergingRoleKey(role) || deliveringRole === 'all';
 
@@ -110,7 +111,16 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
         onSelect: () => dispatch(AgentRunsBuilderActions.openUpdatePr(delivery.id)),
       });
     }
-    if (delivery?.status !== 'merged' || kind === 'layout' || kind === 'list' || kind === 'detail' || kind === 'dashboard') {
+    if (isUpdate) {
+      actions.push({
+        key: 'deliver',
+        label: delivery?.pr_number ? 'Review update again' : 'Review update',
+        icon: 'preview',
+        disabled: isBusy,
+        title: 'Render the new version, see what changes against the default branch, then confirm the PR',
+        onSelect: () => void dispatch(openDeliveryPreviewThunk(proposalId, kind, role)),
+      });
+    } else if (delivery?.status !== 'merged' || kind === 'layout' || kind === 'list' || kind === 'detail' || kind === 'dashboard') {
       actions.push({
         key: 'deliver',
         label: deliverLabel,
@@ -120,7 +130,7 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
         onSelect: () => void dispatch(deliverDataModelThunk(proposalId, kind, role)),
       });
     }
-    actions.push({
+    if (!isUpdate) actions.push({
       key: 'preview',
       label: 'Preview files',
       icon: 'preview',
@@ -168,6 +178,8 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
       <td className={styles.cell}>
         {statusLabel ? (
           <span className={delivery && !rowBusy ? STATUS_BADGE[delivery.status] : STATUS_BADGE.pending}>{statusLabel}</span>
+        ) : isUpdate ? (
+          <span className={STATUS_BADGE.pending}>Update from v{updateFrom?.version}</span>
         ) : (
           <span className={styles.muted}>Not delivered</span>
         )}

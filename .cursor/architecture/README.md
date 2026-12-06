@@ -34,6 +34,7 @@ ADRs keep implementation consistent by documenting:
 39. [039 – Ticket builds UI](./039-ticket-builds.md) — start page from My Ops Tracker, build detail (review/edit plan, per-repo PRs), software system tab.
 40. [040 – Build all panel](./040-build-all.md) — Build all on the software system page: steps, PR links, log, continue/cancel; open tab in Redux.
 41. [041 – Data model change flow](./041-data-model-change-flow.md) — Fix with AI, rename hints, Changes panel (Create PRs per repo), model change run review and list pages.
+42. [042 – Generated code update review](./042-generated-code-update-review.md) — Review update on the API and page tabs: changed files as diffs against main, deletes for removed tables, confirmed Open PR, never auto-merged.
 
 ### Product-specific
 
