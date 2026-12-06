@@ -5,10 +5,19 @@ import type { DataModelDeliveryKind } from '@/model/data-model-delivery';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { DataModelDeliveryBuilderActions } from '@/store/builders';
 import { deliveryPreviewKey } from '@/store/dumps';
+import { DiffView } from '@/components/agent-runs';
+import { OtherFindings } from './other-findings';
+import { UpdateBar } from './update-bar';
 
 type PreviewProps = { proposalId: string; kind: DataModelDeliveryKind };
 
-/** Rendered files for one role: file list on the left, read-only code on the right. */
+const ACTION_LETTER = { create: 'A', update: 'M', delete: 'D' } as const;
+
+/**
+ * Rendered files for one role: file list on the left, read-only code on the right. For an update
+ * (express ADR 015) only the files that change are listed, changed and deleted ones as a diff
+ * against the default branch, with the summary and Open PR above.
+ */
 export const Preview = ({ proposalId, kind }: PreviewProps) => {
   const dispatch = useAppDispatch();
   const previewRole = useAppSelector((state) => state.dataModelDeliveryBuilder.previewRole);
@@ -34,7 +43,7 @@ export const Preview = ({ proposalId, kind }: PreviewProps) => {
           {previewStatus === 'loading'
             ? `Rendering ${previewRole} files…`
             : preview
-              ? `${preview.repo_full_name} · base ${preview.base_branch} · ${preview.files.length} files · ${preview.findings.length} findings`
+              ? `${preview.repo_full_name} · base ${preview.base_branch} · ${preview.files.length} ${preview.update ? 'changed ' : ''}files · ${preview.findings.length} findings`
               : previewRole}
         </span>
         <button type="button" onClick={() => dispatch(DataModelDeliveryBuilderActions.closePreview())} className={styles.close}>
@@ -42,7 +51,9 @@ export const Preview = ({ proposalId, kind }: PreviewProps) => {
         </button>
       </div>
       {previewError ? <p className={styles.error}>{previewError}</p> : null}
-      {preview && previewStatus !== 'loading' ? (
+      {preview && previewStatus !== 'loading' ? <UpdateBar proposalId={proposalId} kind={kind} preview={preview} /> : null}
+      {preview && previewStatus !== 'loading' && preview.update ? <OtherFindings preview={preview} /> : null}
+      {preview && previewStatus !== 'loading' && preview.files.length > 0 ? (
         <div className={styles.body}>
           <ul className={styles.files}>
             {preview.files.map((item) => {
@@ -54,8 +65,8 @@ export const Preview = ({ proposalId, kind }: PreviewProps) => {
                     onClick={() => dispatch(DataModelDeliveryBuilderActions.selectPath(item.path))}
                     className={item.path === selectedPath ? styles.fileActive : styles.file}
                   >
-                    <span className={item.action === 'create' ? styles.add : styles.update}>
-                      {item.action === 'create' ? 'A' : 'M'}
+                    <span className={item.action === 'create' ? styles.add : item.action === 'delete' ? styles.remove : styles.update}>
+                      {ACTION_LETTER[item.action]}
                     </span>
                     <span className={styles.path}>{item.path}</span>
                     {count > 0 ? <span className={styles.count}>{count}</span> : null}
@@ -70,7 +81,14 @@ export const Preview = ({ proposalId, kind }: PreviewProps) => {
                 {finding.severity}: {finding.message} <span className={styles.key}>{finding.convention_key}</span>
               </p>
             ))}
-            <pre className={styles.pre}>{file?.content ?? ''}</pre>
+            {preview.update && file && file.action !== 'create' ? (
+              <div className={styles.diff}>
+                {file.action === 'delete' ? <p className={styles.deleteNote}>Deleted: the new version no longer generates this file.</p> : null}
+                <DiffView before={file.previous_content ?? ''} after={file.action === 'delete' ? '' : file.content} />
+              </div>
+            ) : (
+              <pre className={styles.pre}>{file?.content ?? ''}</pre>
+            )}
           </div>
         </div>
       ) : null}
@@ -90,6 +108,9 @@ const styles = {
   fileActive: `w-full text-left px-3 py-1 flex items-center gap-2 text-[11px] bg-blue-50 cursor-pointer`,
   add: `font-mono font-semibold text-green-700 w-3`,
   update: `font-mono font-semibold text-amber-700 w-3`,
+  remove: `font-mono font-semibold text-red-700 w-3`,
+  diff: `p-3 flex flex-col gap-2 min-w-0`,
+  deleteNote: `text-[11px] text-red-800`,
   path: `font-mono text-gray-800 truncate`,
   count: `ml-auto text-[10px] font-semibold text-red-700`,
   code: `min-w-0 flex flex-col`,

@@ -2,12 +2,14 @@
 
 import { useEffect } from 'react';
 import { detailPageStyles } from '@/components/detail-page-styles';
-import { ActionMessages, AiCalls, LineageStrip, ReviewActions, RunHeader, RunningNotice, VersionsTabs } from '@/components/agent-runs';
+import { ActionMessages, LineageStrip, ReviewActions, RunHeader, RunningNotice, VersionsTabs } from '@/components/agent-runs';
 import { MODEL_CHANGE_RUNS_PATH } from '@/config/routes';
 import { useBreadcrumbs } from '@/hooks';
 import { Edits } from '@/packages/pr-agent-run-detail-page/edits';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { getAgentRunDetailThunk } from '@/store/thunks/agent-runs';
+import { getChangeAiCallsByRunIdThunk } from '@/store/thunks/data-model-changes';
+import { ChangeAiCalls } from './ai-calls';
 import { ChangeSummary } from './change-summary';
 import { Impact } from './impact';
 
@@ -27,11 +29,19 @@ export const ModelChangeRunDetailPage = () => {
   useEffect(() => {
     if (current.id && !detail) void dispatch(getAgentRunDetailThunk());
   }, [dispatch, current.id, detail]);
+  // The edit and fix AI calls live in their own tables (express ADR 014): load them with the run, and while it works.
   useEffect(() => {
-    if (run?.status !== 'running') return;
-    const timer = setInterval(() => void dispatch(getAgentRunDetailThunk(undefined, true)), POLL_MS);
+    if (current.id) void dispatch(getChangeAiCallsByRunIdThunk(current.id));
+  }, [dispatch, current.id, run?.status]);
+  useEffect(() => {
+    if (run?.status !== 'running' || !current.id) return;
+    const runId = current.id;
+    const timer = setInterval(() => {
+      void dispatch(getAgentRunDetailThunk(undefined, true));
+      void dispatch(getChangeAiCallsByRunIdThunk(runId));
+    }, POLL_MS);
     return () => clearInterval(timer);
-  }, [dispatch, run?.status]);
+  }, [dispatch, run?.status, current.id]);
 
   if (!current.id || (!detail && builder.detailStatus !== 'loading')) {
     return (
@@ -95,7 +105,7 @@ export const ModelChangeRunDetailPage = () => {
         </p>
       ) : null}
 
-      <AiCalls exchanges={detail.exchanges} />
+      <ChangeAiCalls runId={run.id} legacy={detail.exchanges} />
     </div>
   );
 };

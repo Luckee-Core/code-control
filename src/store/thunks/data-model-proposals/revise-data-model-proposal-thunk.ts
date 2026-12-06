@@ -2,23 +2,27 @@ import { reviseDataModelProposal } from '@/api/data-model-proposals';
 import { DataModelBuilderActions } from '../../builders';
 import { DataModelProposalsActions } from '../../dumps';
 import type { AppThunk } from '../../types';
+import { buildFixFeedback } from '@/utils/data-model/build-fix-feedback';
 import { buildAnswerFeedback, readProposalQuestions } from './proposal-questions';
 
 /**
- * Starts the next version from the selected proposal: answers that differ from the recommended
- * option, plus the feedback box.
+ * Starts the next version from the selected proposal: the convention findings to fix (unless
+ * turned off), answers that differ from the recommended option, plus the feedback box.
  */
 export const reviseDataModelProposalThunk = (): AppThunk<Promise<202 | 400 | 500>> => {
   return async (dispatch, getState) => {
-    const { selectedProposalId, feedbackDraft, questionAnswers } = getState().dataModelBuilder;
-    const content = selectedProposalId ? getState().dataModelProposals[selectedProposalId]?.proposal : null;
+    const { selectedProposalId, feedbackDraft, questionAnswers, includeFindings } = getState().dataModelBuilder;
+    const proposal = selectedProposalId ? getState().dataModelProposals[selectedProposalId] : undefined;
+    const content = proposal?.proposal ?? null;
     const answerLines = buildAnswerFeedback(readProposalQuestions(content), questionAnswers);
-    const feedback = [
-      ...(answerLines.length > 0 ? ['Answers to the open questions (change the tables to match):', ...answerLines] : []),
-      ...(feedbackDraft.trim() ? [answerLines.length > 0 ? '' : null, feedbackDraft.trim()].filter((line): line is string => line !== null) : []),
-    ].join('\n').trim();
+    const sections = [
+      includeFindings ? buildFixFeedback(proposal?.warnings ?? []) : '',
+      answerLines.length > 0 ? ['Answers to the open questions (change the tables to match):', ...answerLines].join('\n') : '',
+      feedbackDraft.trim(),
+    ];
+    const feedback = sections.filter(Boolean).join('\n\n').trim();
     if (!selectedProposalId || !feedback) {
-      dispatch(DataModelBuilderActions.setSubmitStatus({ status: 'error', error: 'Pick a different answer or write what should change' }));
+      dispatch(DataModelBuilderActions.setSubmitStatus({ status: 'error', error: 'Pick a different answer, keep the findings checked, or write what should change' }));
       return 400;
     }
 

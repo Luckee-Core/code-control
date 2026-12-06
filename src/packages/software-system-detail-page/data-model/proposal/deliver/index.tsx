@@ -7,7 +7,7 @@ import type { DataModelDeliveryKind } from '@/model/data-model-delivery';
 import { useAppDispatch, useAppSelector } from '@/store';
 import { DataModelDeliveryBuilderActions } from '@/store/builders';
 import { deliveryTargetsKey } from '@/store/dumps';
-import { deliverDataModelThunk, getDataModelDeliveriesThunk } from '@/store/thunks/data-model-deliveries';
+import { deliverDataModelThunk, getDataModelDeliveriesThunk, openDeliveryPreviewThunk } from '@/store/thunks/data-model-deliveries';
 import { getTemplateHeadsThunk, listAgentRunsThunk } from '@/store/thunks/agent-runs';
 import { Preview } from './preview';
 import { TargetRow } from './target-row';
@@ -87,8 +87,20 @@ export const Deliver = ({ proposalId, kind }: DeliverProps) => {
 
   // A merged layout or list-pages PR can be delivered again (new tables or pages since); other kinds are done once merged.
   const redeliverable = kind === 'layout' || kind === 'list' || kind === 'detail' || kind === 'dashboard';
-  const deliverable = targets.filter((target) => target.repo && (redeliverable || target.delivery?.status !== 'merged'));
-  const allMerged = targets.some((target) => target.repo) && targets.every((target) => !target.repo || target.delivery?.status === 'merged');
+  // Repos with hand-written (imported) CRUD are kept current by Data model changes, never by this tab (express ADR 016).
+  const managed = targets.filter((target) => target.repo && target.managed_by === 'change');
+  const deliverable = targets.filter(
+    (target) => target.repo && target.managed_by !== 'change' && (redeliverable || target.delivery?.status !== 'merged'),
+  );
+  const allMerged =
+    targets.some((target) => target.repo) &&
+    targets.every((target) => !target.repo || target.managed_by === 'change' || target.delivery?.status === 'merged');
+  // An approved version newer than what a repo merged for this tab is an update: review the diff, then confirm the PR (express ADR 015).
+  const updates = targets.filter(
+    (target) => target.repo && target.managed_by !== 'change' && target.update_from && target.delivery?.status !== 'merged',
+  );
+  const toReview = updates.find((target) => target.delivery?.status !== 'opened') ?? updates[0];
+  const fromVersions = [...new Set(updates.map((target) => target.update_from?.version))].join(', v');
 
   return (
     <section className={detailPageStyles.panel}>
@@ -97,6 +109,18 @@ export const Deliver = ({ proposalId, kind }: DeliverProps) => {
           <h2 className={detailPageStyles.panelTitle}>{COPY[kind].title}</h2>
           <p className={detailPageStyles.panelSubtitle}>{COPY[kind].subtitle}</p>
         </div>
+        {toReview ? (
+          <div className={styles.headerActions}>
+            <button
+              type="button"
+              onClick={() => void dispatch(openDeliveryPreviewThunk(proposalId, kind, toReview.role))}
+              disabled={deliveringRole !== ''}
+              className={detailPageStyles.primaryButton}
+            >
+              Review update
+            </button>
+          </div>
+        ) : (
         <div className={styles.headerActions}>
           <label className={styles.autoMerge}>
             <input
@@ -126,7 +150,22 @@ export const Deliver = ({ proposalId, kind }: DeliverProps) => {
                   : 'Open all PRs'}
           </button>
         </div>
+        )}
       </div>
+      {updates.length > 0 ? (
+        <p className={styles.update}>
+          Update from v{fromVersions}: {updates.length === 1 ? 'one repo has' : `${updates.length} repos have`} an older version of
+          this code. Review update renders the new version and shows only what changes: new files, changed files as a diff, and
+          files to delete for removed tables or columns. You confirm each pull request; updates are never merged automatically.
+        </p>
+      ) : null}
+      {managed.length > 0 ? (
+        <p className={styles.update}>
+          {managed.map((target) => target.repo?.name).join(', ')}{' '}
+          {managed.length === 1 ? 'has' : 'have'} hand-written data access (imported). This tab never writes template CRUD
+          there: Data model changes add CRUD for new tables and update the code that uses changed columns.
+        </p>
+      ) : null}
       {loadError ? <p className={styles.error}>{loadError}</p> : null}
       {deliverError ? <p className={styles.error}>{deliverError}</p> : null}
       {targets.length === 0 ? (
@@ -169,5 +208,6 @@ const styles = {
   thStatus: `px-3 py-2 text-left text-[10px] font-semibold text-gray-600 uppercase tracking-wide bg-gray-100 border-b border-gray-300 w-28`,
   thActions: `px-2 py-2 bg-gray-100 border-b border-gray-300 w-12`,
   empty: `px-4 py-4 text-xs text-gray-500`,
+  update: `mx-4 mt-3 text-xs text-blue-900 bg-blue-50 border border-blue-200 rounded px-3 py-2 leading-relaxed`,
   error: `mx-4 mt-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 whitespace-pre-wrap`,
 };

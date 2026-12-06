@@ -7,7 +7,8 @@ import type { AppThunk } from '../../types';
 /**
  * Opens (or updates) the PR of one kind for one role, or for every role that is not merged yet
  * when none is given (layout: every role, since a merged layout is delivered again when the repo
- * gained tables or pages; express skips it when nothing would change). Squash-merges each PR when the builder's autoMerge is on.
+ * gained tables or pages; express skips it when nothing would change). Squash-merges each PR when the builder's autoMerge is on;
+ * an update PR is never merged automatically (express ADR 015).
  */
 export const deliverDataModelThunk =
   (proposalId: string, kind: DataModelDeliveryKind, role?: DeliveryRole): AppThunk<Promise<200 | 400 | 500>> =>
@@ -23,7 +24,8 @@ export const deliverDataModelThunk =
           .map((target) => target.role);
     if (roles.length === 0) return 200;
     dispatch(DataModelDeliveryBuilderActions.setDelivering({ role: role ?? 'all' }));
-    const response = await deliverDataModel(proposalId, kind, roles, state.dataModelDeliveryBuilder.autoMerge);
+    const isUpdate = targets.some((target) => roles.includes(target.role) && target.update_from && target.delivery?.status !== 'merged');
+    const response = await deliverDataModel(proposalId, kind, roles, state.dataModelDeliveryBuilder.autoMerge && !isUpdate);
     if (!response.success || !response.data) {
       dispatch(DataModelDeliveryBuilderActions.setDelivering({ role: '', error: response.error ?? 'Delivery failed' }));
       return 500;
