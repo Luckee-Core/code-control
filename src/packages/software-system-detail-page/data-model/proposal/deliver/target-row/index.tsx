@@ -37,6 +37,8 @@ const STATUS_BADGE: Record<DataModelDeliveryStatus, string> = {
 };
 /** Recorded as already in the repo by Import current data model (no PR). */
 const IMPORTED_LABEL = 'Delivered (import)';
+const MANAGED_LABEL = 'Hand-written (imported)';
+const MANAGED_NOTE = 'Updated by Data model changes: a change PR writes CRUD for new tables and edits the hand-written code.';
 /** Recorded when this version's change PRs merged (Changes panel). */
 const CHANGE_LABEL = 'Delivered (change PR)';
 const STATUS_LABEL: Record<DataModelDeliveryStatus, string> = {
@@ -59,6 +61,8 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
   const templateHeads = useAppSelector((state) => state.templateHeads);
   const { role, repo, delivery, update_from: updateFrom } = target;
   const isUpdate = Boolean(updateFrom) && delivery?.status !== 'merged';
+  // Hand-written (imported) data access: Data model changes write its CRUD, so this tab offers nothing (express ADR 016).
+  const isManaged = target.managed_by === 'change';
   const isBusy = deliveringRole !== '';
   const rowBusy = deliveringRole === role || deliveringRole === mergingRoleKey(role) || deliveringRole === 'all';
 
@@ -111,7 +115,9 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
         onSelect: () => dispatch(AgentRunsBuilderActions.openUpdatePr(delivery.id)),
       });
     }
-    if (isUpdate) {
+    if (isManaged) {
+      // No Deliver, Preview or Review update: the template CRUD would sit next to the hand-written code.
+    } else if (isUpdate) {
       actions.push({
         key: 'deliver',
         label: delivery?.pr_number ? 'Review update again' : 'Review update',
@@ -130,7 +136,7 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
         onSelect: () => void dispatch(deliverDataModelThunk(proposalId, kind, role)),
       });
     }
-    if (!isUpdate) actions.push({
+    if (!isUpdate && !isManaged) actions.push({
       key: 'preview',
       label: 'Preview files',
       icon: 'preview',
@@ -178,6 +184,8 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
       <td className={styles.cell}>
         {statusLabel ? (
           <span className={delivery && !rowBusy ? STATUS_BADGE[delivery.status] : STATUS_BADGE.pending}>{statusLabel}</span>
+        ) : isManaged ? (
+          <span className={STATUS_BADGE.pending}>{MANAGED_LABEL}</span>
         ) : isUpdate ? (
           <span className={STATUS_BADGE.pending}>Update from v{updateFrom?.version}</span>
         ) : (
@@ -237,6 +245,7 @@ export const TargetRow = ({ target, proposalId, kind }: TargetRowProps) => {
           {templatesBehind && delivery?.status !== 'merged' ? (
             <span className={styles.note}>Templates changed since this PR was rendered. Re-render to pick them up.</span>
           ) : null}
+          {isManaged ? <span className={styles.note}>{MANAGED_NOTE}</span> : null}
           {delivery?.error ? (
             <span className={delivery.status === 'failed' ? styles.error : styles.note}>{delivery.error}</span>
           ) : null}

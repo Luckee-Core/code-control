@@ -8,6 +8,8 @@ export { conventionSourcesReducer, ConventionSourcesActions } from './convention
 export { dataModelProposalsReducer, DataModelProposalsActions } from './data-model-proposals';
 export { dataModelDeliveriesReducer, DataModelDeliveriesActions, deliveryTargetsKey } from './data-model-deliveries';
 export { dataModelChangesReducer, DataModelChangesActions } from './data-model-changes';
+export { dataModelChangeAiCallsReducer, DataModelChangeAiCallsActions } from './data-model-change-ai-calls';
+export { dataModelChangeAiCallDetailsReducer, DataModelChangeAiCallDetailsActions } from './data-model-change-ai-call-details';
 export { setupPresetsReducer, SetupPresetsActions } from './setup-presets';
 export { setupPresetResultsReducer, SetupPresetResultsActions } from './setup-preset-results';
 export {

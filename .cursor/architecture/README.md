@@ -35,6 +35,7 @@ ADRs keep implementation consistent by documenting:
 40. [040 – Build all panel](./040-build-all.md) — Build all on the software system page: steps, PR links, log, continue/cancel; open tab in Redux.
 41. [041 – Data model change flow](./041-data-model-change-flow.md) — Fix with AI, rename hints, Changes panel (Create PRs per repo), model change run review and list pages.
 42. [042 – Generated code update review](./042-generated-code-update-review.md) — Review update on the API and page tabs: changed files as diffs against main, deletes for removed tables, confirmed Open PR, never auto-merged.
+43. [043 – Hand-written CRUD and change AI calls](./043-hand-written-crud-and-change-ai-calls.md) — API tab rows managed by Data model changes, run page edit/fix AI calls, model_change_agent costs, gateway route counts in updates.
 
 ### Product-specific
 

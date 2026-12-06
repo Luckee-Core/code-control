@@ -30,6 +30,8 @@ export type DeliveryTarget = {
   delivery: DataModelDelivery | null;
   /** API and page tabs: the older version this repo merged for the tab, so this version is an update (express ADR 015). */
   update_from: { proposal_id: string; version: number } | null;
+  /** API tab: 'change' when this repo's data access is hand-written (imported); Data model changes keep it current (express ADR 016). */
+  managed_by: 'change' | null;
 };
 
 /** What an update changes between the version a repo has for a tab and the approved one. */
@@ -39,6 +41,9 @@ export type DeliveryUpdate = {
   to_version: number;
   added_tables: string[];
   removed_tables: string[];
+  /** Storage API update: gateway routes exposed for new tables and disabled for removed ones (express ADR 015). */
+  exposed_routes: number;
+  retired_routes: number;
 };
 
 /** GET /api/data/data-model-deliveries/preview */

@@ -51,6 +51,12 @@ export const UpdateBar = ({ proposalId, kind, preview }: UpdateBarProps) => {
           {update.added_tables.length > 0 ? ` · tables added: ${tableList(update.added_tables)}` : ''}
           {update.removed_tables.length > 0 ? ` · tables removed: ${tableList(update.removed_tables)}` : ''}
         </p>
+        {update.exposed_routes > 0 || update.retired_routes > 0 ? (
+          <p className={styles.meta}>
+            Gateway: +{update.exposed_routes} route{update.exposed_routes === 1 ? '' : 's'} exposed, −{update.retired_routes} disabled
+            (new migration; run storage migrations after merging).
+          </p>
+        ) : null}
         {errors > 0 ? <p className={styles.error}>{errors} rule error(s) below must be fixed in the templates before this can open.</p> : null}
         {warnings > 0 ? <p className={styles.warn}>{warnings} warning(s): files edited by hand that this update leaves alone.</p> : null}
       </div>

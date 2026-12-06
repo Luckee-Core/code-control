@@ -20,3 +20,4 @@ After a version is in the repos (imported or delivered), the next approved versi
 - **List page** `/model-change-runs` (`RunsTable agent="model_change"`), sidebar "Data model changes" with the waiting badge. `AGENT_RUN_DETAIL_PATHS` / `AGENT_RUN_LIST_PATHS` and the nav badge are typed by `AgentKind`, so a new agent kind fails the typecheck until it has pages.
 - **State:** dump `dataModelChanges` (view per proposal id), builder `dataModelChangeBuilder` (load/start status, confirmDrops, showMigration), thunks `getDataModelChangeThunk(proposalId, quiet)` and `startDataModelChangeThunk()` in `store/thunks/data-model-changes`. API: `src/api/data-model-changes`.
 - Deliver's target row labels rows recorded by a merged change "Delivered (change PR)".
+- The run page's AI calls come from the change agent's own edit and fix tables, merged with older `ai_exchanges` rows (ADR 043).

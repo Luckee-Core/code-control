@@ -14,6 +14,7 @@ const AGENT_LABEL: Partial<Record<AiCostSource, string>> = {
   pr_agent: 'PR agent',
   convention_agent: 'Convention agent',
   template_agent: 'Template agent',
+  model_change_agent: 'Data model change agent',
 };
 
 type DeliveryAiCallsProps = {
