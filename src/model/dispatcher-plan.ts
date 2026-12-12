@@ -1,6 +1,3 @@
-/** Loopback ports for one project's dispatcher stack. */
-export type DispatcherPorts = { dispatcher: number; storage: number; api: number; web: number };
-
 /** One gate-exposed path seeded in the storage catalog. */
 export type DispatcherEndpoint = {
   id: string;
@@ -19,9 +16,8 @@ export type DispatcherPlan = {
   description: string;
   env_prefix: string;
   session_slug: string;
-  ports: DispatcherPorts;
-  /** False until the first dispatcher delivery stores the ports on the software system. */
-  ports_saved: boolean;
+  /** True once a Dispatcher delivery went out. No ports: each process gets a runtime port when started. */
+  delivered: boolean;
   service_ids: { storage: string; api: string; gateway: string };
   repos: { storage: string; express: string; dispatcher: string; dispatcher_web: string };
   spawn_root: string;

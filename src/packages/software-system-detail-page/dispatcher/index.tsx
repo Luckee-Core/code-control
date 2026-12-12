@@ -10,7 +10,7 @@ import { DeliveryAiCalls } from '../delivery-ai-calls';
 import { DeliveryScreenshot } from '../delivery-screenshot';
 
 /**
- * Dispatcher tab: puts the project behind the studio's main gateway. Shows the plan (ids, ports,
+ * Dispatcher tab: puts the project behind the studio's main gateway. Shows the plan (ids,
  * services, spawn folders, secret names, exposed paths), then delivers it as four PRs: storage
  * catalog seed, project dispatcher, dispatcher web and the main gateway registration.
  */
@@ -33,7 +33,7 @@ export const Dispatcher = () => {
     if (softwareSystemId) void dispatch(getDispatcherPlanThunk());
   }, [dispatch, softwareSystemId]);
 
-  // A delivery stores the ports and may link the main gateway repo: reload the plan when it finishes.
+  // A delivery marks the system delivered and may link the main gateway repo: reload the plan when it finishes.
   const wasDelivering = useRef(false);
   useEffect(() => {
     if (deliveringRole) {
@@ -73,10 +73,10 @@ export const Dispatcher = () => {
 
   const services = plan
     ? [
-        { id: plan.service_ids.storage, role: 'Storage', repo: plan.repos.storage, port: plan.ports.storage, prefix: '/api/storage', cwd: plan.cwd.storage },
-        { id: plan.service_ids.api, role: 'API', repo: plan.repos.express, port: plan.ports.api, prefix: plan.api_path_prefix, cwd: plan.cwd.express },
-        { id: plan.service_ids.gateway, role: 'Dispatcher', repo: plan.repos.dispatcher, port: plan.ports.dispatcher, prefix: plan.gateway_path_prefix, cwd: plan.cwd.dispatcher },
-        { id: `${plan.project_id}-dispatcher-web`, role: 'Dispatcher web', repo: plan.repos.dispatcher_web, port: plan.ports.web, prefix: '—', cwd: plan.cwd.dispatcher_web },
+        { id: plan.service_ids.storage, role: 'Storage', repo: plan.repos.storage, startedBy: 'Project dispatcher', prefix: '/api/storage', cwd: plan.cwd.storage },
+        { id: plan.service_ids.api, role: 'API', repo: plan.repos.express, startedBy: 'Project dispatcher', prefix: plan.api_path_prefix, cwd: plan.cwd.express },
+        { id: plan.service_ids.gateway, role: 'Dispatcher', repo: plan.repos.dispatcher, startedBy: 'Main gateway', prefix: plan.gateway_path_prefix, cwd: plan.cwd.dispatcher },
+        { id: `${plan.project_id}-dispatcher-web`, role: 'Dispatcher web', repo: plan.repos.dispatcher_web, startedBy: 'Main gateway', prefix: '—', cwd: plan.cwd.dispatcher_web },
       ]
     : [];
 
@@ -122,8 +122,8 @@ export const Dispatcher = () => {
               <div className={styles.fact}>
                 <dt className={detailPageStyles.fieldLabel}>Ports</dt>
                 <dd className={styles.mono}>
-                  {plan.ports.dispatcher}–{plan.ports.web}{' '}
-                  <span className={styles.muted}>{plan.ports_saved ? '(assigned)' : '(proposed; kept on first delivery)'}</span>
+                  Runtime{' '}
+                  <span className={styles.muted}>(the next free port on 127.0.0.1, picked by whoever starts the process)</span>
                 </dd>
               </div>
               <div className={styles.fact}>
@@ -155,7 +155,7 @@ export const Dispatcher = () => {
                     <th className={styles.th}>Service</th>
                     <th className={styles.th}>Registry id</th>
                     <th className={styles.th}>Repo</th>
-                    <th className={styles.th}>Port</th>
+                    <th className={styles.th}>Started by</th>
                     <th className={styles.th}>Path prefix</th>
                   </tr>
                 </thead>
@@ -165,7 +165,7 @@ export const Dispatcher = () => {
                       <td className={styles.tdName}>{service.role}</td>
                       <td className={styles.tdMono}>{service.id}</td>
                       <td className={styles.tdMono}>{service.repo}</td>
-                      <td className={styles.tdMono}>127.0.0.1:{service.port}</td>
+                      <td className={styles.tdName}>{service.startedBy}</td>
                       <td className={styles.tdMono}>{service.prefix}</td>
                     </tr>
                   ))}
