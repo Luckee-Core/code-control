@@ -27,3 +27,8 @@ export {
   SoftwareSystemTabsBuilderActions,
   type SoftwareSystemTab,
 } from './softwareSystemTabsBuilder';
+export {
+  templateUpdateBuilderReducer,
+  TemplateUpdateBuilderActions,
+  templateUpdateItemKey,
+} from './templateUpdateBuilder';

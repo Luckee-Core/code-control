@@ -38,6 +38,7 @@ import {
   systemBuildRunStepsReducer,
   systemBuildRunEventsReducer,
   recentSoftwareSystemOpensReducer,
+  templateUpdatePreviewsReducer,
 } from './dumps';
 import {
   currentCustomerReducer,
@@ -61,6 +62,7 @@ import {
   agentRunsBuilderReducer,
   systemBuildRunBuilderReducer,
   softwareSystemTabsBuilderReducer,
+  templateUpdateBuilderReducer,
 } from './builders';
 import { conventionsFiltersReducer } from './filters';
 
@@ -123,4 +125,6 @@ export const rootReducer = combineReducers({
   recentSoftwareSystemOpens: recentSoftwareSystemOpensReducer,
   systemBuildRunBuilder: systemBuildRunBuilderReducer,
   softwareSystemTabsBuilder: softwareSystemTabsBuilderReducer,
+  templateUpdatePreviews: templateUpdatePreviewsReducer,
+  templateUpdateBuilder: templateUpdateBuilderReducer,
 });

@@ -5,6 +5,7 @@ import { useAppDispatch } from '@/store';
 import { updateRepoRoleThunk } from '@/store/thunks/software-system-repos';
 import { CopyGitCloneButton } from './copy-git-clone-button';
 import { DeleteRepoButton } from './delete-repo-button';
+import { TemplateUpdateButton } from './template-update-button';
 
 /** Roles a repo can play (repo_roles keys). Storage, express and web receive data-model PRs. */
 const ROLE_OPTIONS = [
@@ -62,6 +63,7 @@ export const Row = ({ repo }: RowProps) => {
           ) : (
             <span className={styles.creatingText}>Creating…</span>
           )}
+          {repo.repo_url ? <TemplateUpdateButton repoId={repo.id} repoName={repo.name} /> : null}
           <DeleteRepoButton repoId={repo.id} repoName={repo.name} />
         </div>
       </td>

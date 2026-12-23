@@ -10,6 +10,7 @@ import { ExpressModal } from './express-modal';
 import { WebModal } from './web-modal';
 import { AddExistingModal } from './add-existing-modal';
 import { PresetStatus } from './preset-status';
+import { TemplateUpdateModal } from './template-update-modal';
 
 const GITHUB_SETUP_QUICKSTART_URL =
   'https://github.com/Luckee-Core/code-control-express-server/blob/main/docs/oss-quickstart.md#connect-github';
@@ -96,6 +97,7 @@ export const Repositories = () => {
       <ExpressModal />
       <WebModal />
       <AddExistingModal />
+      <TemplateUpdateModal />
     </section>
   );
 };
