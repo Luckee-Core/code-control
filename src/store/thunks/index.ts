@@ -11,3 +11,4 @@ export * from './ticket-build-code-plans';
 export * from './agent-runs';
 export * from './convention-changes';
 export * from './system-build-runs';
+export * from './template-updates';

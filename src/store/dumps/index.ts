@@ -43,3 +43,4 @@ export { systemBuildRunsReducer, SystemBuildRunsActions } from './system-build-r
 export { systemBuildRunStepsReducer, SystemBuildRunStepsActions } from './system-build-run-steps';
 export { systemBuildRunEventsReducer, SystemBuildRunEventsActions } from './system-build-run-events';
 export { recentSoftwareSystemOpensReducer, RecentSoftwareSystemOpensActions } from './recent-software-system-opens';
+export { templateUpdatePreviewsReducer, TemplateUpdatePreviewsActions } from './template-update-previews';
